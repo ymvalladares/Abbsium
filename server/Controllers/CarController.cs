@@ -123,26 +123,45 @@ namespace Server.Controllers
                 return BadRequest(new { errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage) });
             try
             {
-                // Validar que el dealer existe
+                if (!string.IsNullOrWhiteSpace(upsertDto.Vin))
+                {
+                    upsertDto.Vin = upsertDto.Vin.Trim().ToUpperInvariant();
+                }
+
                 var dealer = await _unitOfWork.DealerRepository.GetFirstOrDefaultAsync(x => x.Id == upsertDto.DealerId);
                 if (dealer == null) return NotFound("Dealer not found");
 
-                // Validar que el dealer está activo
                 if (!dealer.IsActive) return BadRequest("Dealer is not active");
 
-                // 🔐 ID del usuario logueado desde el JWT
                 var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
                 if (string.IsNullOrEmpty(currentUserId))
                     return Unauthorized("Invalid token");
 
-                // Validar que el usuario pertenece al dealer
                 if (dealer.OwnerId != currentUserId)
                 {
                     var roles = await _userManager.GetRolesAsync(await _userManager.FindByIdAsync(currentUserId));
                     if (!roles.Contains(Roles.Role_Admin))
                     {
                         return Unauthorized("You do not have permission to modify cars for this dealer");
+                    }
+                }
+
+                if (!string.IsNullOrWhiteSpace(upsertDto.Vin))
+                {
+                    var existingCarWithVin = await _unitOfWork.CarRepository.GetFirstOrDefaultAsync(
+                        x => x.Vin == upsertDto.Vin && x.DealerId == upsertDto.DealerId);
+
+                    if (existingCarWithVin != null)
+                    {
+                        if (upsertDto.Id.HasValue && existingCarWithVin.Id != upsertDto.Id.Value)
+                        {
+                            return BadRequest(new { message = $"A vehicle with VIN '{upsertDto.Vin}' already exists in your inventory" });
+                        }
+                        else if (!upsertDto.Id.HasValue)
+                        {
+                            return BadRequest(new { message = $"A vehicle with VIN '{upsertDto.Vin}' already exists in your inventory" });
+                        }
                     }
                 }
 
@@ -244,7 +263,10 @@ namespace Server.Controllers
                 return Unauthorized("Invalid token");
 
             var dealer = await _unitOfWork.DealerRepository.GetFirstOrDefaultAsync(x => x.Id == car.DealerId);
-            if (dealer == null || (dealer.OwnerId != currentUserId))
+            if (dealer == null)
+                return NotFound("Dealer not found");
+
+            if (dealer.OwnerId != currentUserId)
             {
                 var roles = await _userManager.GetRolesAsync(await _userManager.FindByIdAsync(currentUserId));
                 if (!roles.Contains(Roles.Role_Admin))
@@ -328,14 +350,16 @@ namespace Server.Controllers
                 return Unauthorized("Invalid token");
 
             var dealer = await _unitOfWork.DealerRepository.GetFirstOrDefaultAsync(x => x.Id == car.DealerId);
-            if (dealer == null || (dealer.OwnerId != currentUserId))
+            if (dealer == null)
+                return NotFound("Dealer not found");
+
+            if (dealer.OwnerId != currentUserId)
             {
                 var roles = await _userManager.GetRolesAsync(await _userManager.FindByIdAsync(currentUserId));
                 if (!roles.Contains(Roles.Role_Admin))
                     return Unauthorized("You do not have permission");
             }
 
-            // Delete from S3
             await _s3Service.DeleteObjectAsync(photo.S3Key);
 
             // Delete from DB
@@ -417,7 +441,13 @@ namespace Server.Controllers
                 }
 
                 var dealer = await _unitOfWork.DealerRepository.GetFirstOrDefaultAsync(x => x.Id == car.DealerId);
-                if (dealer == null || (dealer.OwnerId != currentUserId))
+                if (dealer == null)
+                {
+                    errors.Add($"Dealer not found for car (ID: {carId})");
+                    continue;
+                }
+
+                if (dealer.OwnerId != currentUserId)
                 {
                     var roles = await _userManager.GetRolesAsync(await _userManager.FindByIdAsync(currentUserId));
                     if (!roles.Contains(Roles.Role_Admin))

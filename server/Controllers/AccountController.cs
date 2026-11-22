@@ -1,5 +1,6 @@
 ﻿using Google.Apis.Auth;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
@@ -28,6 +29,7 @@ namespace Server.Controllers
         private readonly IConfiguration _config;
         private readonly IEmailSender _emailSender;
         private readonly ILogger<AccountController> _logger;
+        private readonly IWebHostEnvironment _env;
         private const int CODE_EXPIRATION_MINUTES = 10;
         private const int MAX_FAILED_ATTEMPTS = 5;
         private const int MAX_CODES_PER_USER = 3;
@@ -40,7 +42,8 @@ namespace Server.Controllers
         ITokenService tokenService,
         IConfiguration config,
         IEmailSender emailSender,
-        ILogger<AccountController> logger)
+        ILogger<AccountController> logger,
+        IWebHostEnvironment env)
         {
             _db = db;
             _userManager = userManager;
@@ -50,6 +53,7 @@ namespace Server.Controllers
             _config = config;
             _emailSender = emailSender;
             _logger = logger;
+            _env = env;
         }
 
 
@@ -181,6 +185,31 @@ namespace Server.Controllers
             if (user.AccessFailedCount > 0)
             {
                 await _userManager.ResetAccessFailedCountAsync(user);
+            }
+
+            var devDealerConfig = _config.GetSection("DevTestDealer");
+            var isDevEnvironment = _env.IsDevelopment();
+            var isDevDealer = isDevEnvironment
+                && string.Equals(model.Email, devDealerConfig["Email"], StringComparison.OrdinalIgnoreCase)
+                && string.Equals(model.Password, devDealerConfig["Password"], StringComparison.OrdinalIgnoreCase);
+
+            if (isDevDealer)
+            {
+                _logger.LogInformation("Dev dealer login bypass activated for {Email}", model.Email);
+                var token = await _tokenService.CreateToken(user);
+                var refreshEntity = await _tokenService.GenerateAndSaveRefreshTokenAsync(user);
+                var roles = await _userManager.GetRolesAsync(user);
+
+                return Ok(new TokenResponseDTO
+                {
+                    Success = true,
+                    Token = token,
+                    RefreshToken = refreshEntity.Token,
+                    Email = user.Email,
+                    UserName = user.UserName,
+                    EmailConfirmed = user.EmailConfirmed,
+                    Rol = roles.Contains("Admin") ? "Admin" : (roles.FirstOrDefault() ?? "User")
+                });
             }
 
             _logger.LogInformation("Login successful for user {Email}, generating verification code", model.Email);

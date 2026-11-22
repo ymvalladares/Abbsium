@@ -26,6 +26,10 @@ namespace Server.Entitys
 
         public bool IsActive { get; set; } = true;
 
+        public string? ApiKey { get; set; }
+
+        public string? ApiKeyHash { get; set; }
+
         public ICollection<Car>? Cars { get; set; }
     }
 }

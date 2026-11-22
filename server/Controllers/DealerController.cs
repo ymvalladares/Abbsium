@@ -43,6 +43,7 @@ namespace Server.Controllers
                     PrimaryColor = dealer.PrimaryColor,
                     OwnerEmail = dealer.OwnerEmail,
                     OwnerId = dealer.OwnerId,
+                    ApiKey = dealer.ApiKey,
                     CreatedAt = dealer.CreatedAt,
                     IsActive = dealer.IsActive
                 };
@@ -72,6 +73,7 @@ namespace Server.Controllers
                 PrimaryColor = dealer.PrimaryColor,
                 OwnerEmail = dealer.OwnerEmail,
                 OwnerId = dealer.OwnerId,
+                ApiKey = dealer.ApiKey,
                 CreatedAt = dealer.CreatedAt,
                 IsActive = dealer.IsActive
             };
@@ -94,6 +96,7 @@ namespace Server.Controllers
                 PrimaryColor = dealer.PrimaryColor,
                 OwnerEmail = dealer.OwnerEmail,
                 OwnerId = dealer.OwnerId,
+                ApiKey = dealer.ApiKey,
                 CreatedAt = dealer.CreatedAt,
                 IsActive = dealer.IsActive
             };
@@ -120,6 +123,7 @@ namespace Server.Controllers
                 PrimaryColor = dealer.PrimaryColor,
                 OwnerEmail = dealer.OwnerEmail,
                 OwnerId = dealer.OwnerId,
+                ApiKey = dealer.ApiKey,
                 CreatedAt = dealer.CreatedAt,
                 IsActive = dealer.IsActive
             };
@@ -191,6 +195,10 @@ namespace Server.Controllers
                     var domainExists = await _unitOfWork.DealerRepository.GetFirstOrDefaultAsync(x => x.Domain.ToLower() == upsertDto.Domain.ToLower());
                     if (domainExists != null) return BadRequest("Domain already exists");
 
+                    // Generar API key automática
+                    var rawApiKey = $"dk_{upsertDto.Domain.Replace(".", "_")}_{Guid.NewGuid():N}";
+                    var apiKeyHash = Server.Helpers.ApiKeyHelper.HashApiKey(rawApiKey);
+
                     var newDealer = new Dealer
                     {
                         Id = Guid.NewGuid(),
@@ -200,7 +208,9 @@ namespace Server.Controllers
                         PrimaryColor = upsertDto.PrimaryColor,
                         OwnerEmail = currentUser.Email,
                         OwnerId = currentUserId,
-                        IsActive = true
+                        IsActive = true,
+                        ApiKey = rawApiKey,
+                        ApiKeyHash = apiKeyHash
                     };
 
                     _unitOfWork.DealerRepository.Add(newDealer);
@@ -210,7 +220,7 @@ namespace Server.Controllers
                     {
                         Success = true,
                         Message = "Dealer created successfully",
-                        Data = new { dealerId = newDealer.Id }
+                        Data = new { dealerId = newDealer.Id, apiKey = rawApiKey }
                     });
 
                 }
@@ -302,6 +312,31 @@ namespace Server.Controllers
             {
                 Success = true,
                 Message = $"{deletedCount} dealer(s) deleted successfully"
+            });
+        }
+
+        [HttpPost("GenerateApiKey/{id}")]
+        public async Task<ActionResult> GenerateApiKey(Guid id)
+        {
+            var dealer = await _unitOfWork.DealerRepository.GetFirstOrDefaultAsync(x => x.Id == id);
+            if (dealer == null) return NotFound("Dealer not found");
+
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var roles = await _userManager.GetRolesAsync(await _userManager.FindByIdAsync(currentUserId));
+            if (!roles.Contains(Roles.Role_Admin) && dealer.OwnerId != currentUserId)
+                return Unauthorized("You do not have permission to manage this dealer");
+
+            var rawKey = $"dk_{dealer.Domain.Replace(".", "_")}_{Guid.NewGuid():N}";
+            dealer.ApiKey = rawKey;
+            dealer.ApiKeyHash = Server.Helpers.ApiKeyHelper.HashApiKey(rawKey);
+
+            _unitOfWork.DealerRepository.Update(dealer);
+            await _unitOfWork.SaveAsync();
+
+            return Ok(new
+            {
+                apiKey = rawKey,
+                message = "Store this key securely in VITE_DEALER_API_KEY. It cannot be retrieved later, only regenerated."
             });
         }
     }

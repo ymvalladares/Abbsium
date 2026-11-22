@@ -34,6 +34,7 @@ namespace Server.ModelDTO
         public string? PrimaryColor { get; set; }
         public string OwnerEmail { get; set; } = string.Empty;
         public string? OwnerId { get; set; }
+        public string? ApiKey { get; set; }
         public DateTime CreatedAt { get; set; }
         public bool IsActive { get; set; }
     }

@@ -46,7 +46,7 @@ namespace Server.ModelDTO
         public string? InteriorColor { get; set; }
 
         [MaxLength(17)]
-        [RegularExpression(@"^[A-HJ-NPR-Z0-9]{17}$", ErrorMessage = "Invalid VIN format")]
+        [RegularExpression(@"^(?i)[A-HJ-NPR-Z0-9]{17}$", ErrorMessage = "Invalid VIN format. Must be exactly 17 characters (letters and digits, excluding I, O, Q)")]
         public string? Vin { get; set; }
 
         [MaxLength(5000)]

@@ -274,13 +274,14 @@ namespace Server.Services
         {
             if (string.IsNullOrWhiteSpace(name)) return "unknown";
 
-            return new string(name
+            var sanitized = new string(name
                 .ToLowerInvariant()
                 .Where(c => char.IsLetterOrDigit(c) || c == '-' || c == '_')
                 .ToArray())
                 .Replace(" ", "-")
-                .Trim('-')
-                .Substring(0, Math.Min(name.Length, 50));
+                .Trim('-');
+
+            return sanitized.Substring(0, Math.Min(sanitized.Length, 50));
         }
 
         private string SanitizeFileName(string name)
