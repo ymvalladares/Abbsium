@@ -25,11 +25,16 @@ RUN apt-get update \
       curl \
       unzip \
       python3 \
- && curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp \
+ && curl --retry 5 --retry-delay 3 -L \
+      https://github.com/yt-dlp/yt-dlp/releases/download/2025.10.22/yt-dlp \
       -o /usr/local/bin/yt-dlp \
  && chmod +x /usr/local/bin/yt-dlp \
- && curl -fsSL https://deno.land/install.sh \
-      | DENO_INSTALL=/usr/local sh \
+ && curl --retry 5 --retry-delay 3 -fsSL \
+      https://github.com/denoland/deno/releases/download/v2.0.6/deno-x86_64-unknown-linux-gnu.zip \
+      -o /tmp/deno.zip \
+ && unzip /tmp/deno.zip -d /usr/local/bin/ \
+ && chmod +x /usr/local/bin/deno \
+ && rm /tmp/deno.zip \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/* \
  && python3 --version \
