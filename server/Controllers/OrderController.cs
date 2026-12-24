@@ -616,11 +616,23 @@ namespace Server.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> SyncSubscription(Guid orderId)
         {
+            Console.WriteLine($"=== SYNC STARTED ===");
+            Console.WriteLine($"Order ID: {orderId}");
+            
             var order = await _unitOfWork.OrderRepository.GetFirstOrDefaultAsync(o => o.Id == orderId);
-            if (order == null) return NotFound("Order not found");
+            if (order == null) 
+            {
+                Console.WriteLine($"Order not found");
+                return NotFound("Order not found");
+            }
+
+            Console.WriteLine($"Subscription ID: {order.SubscriptionId}");
 
             if (string.IsNullOrEmpty(order.SubscriptionId))
+            {
+                Console.WriteLine($"Order is not a subscription");
                 return BadRequest("This order is not a subscription");
+            }
 
             try
             {
@@ -669,7 +681,35 @@ namespace Server.Controllers
             }
             catch (StripeException ex)
             {
-                return StatusCode(500, new { message = "Failed to sync subscription", error = ex.Message });
+                Console.WriteLine($"=== STRIPE SYNC ERROR ===");
+                Console.WriteLine($"Order ID: {orderId}");
+                Console.WriteLine($"Subscription ID: {order.SubscriptionId}");
+                Console.WriteLine($"Stripe Message: {ex.Message}");
+                Console.WriteLine($"Stripe Error Code: {ex.StripeError?.Code}");
+                Console.WriteLine($"Stripe Error Type: {ex.StripeError?.Type}");
+                Console.WriteLine($"=========================");
+                return BadRequest(new { 
+                    message = "Stripe API error", 
+                    error = ex.Message,
+                    stripeError = ex.StripeError?.Message,
+                    stripeErrorCode = ex.StripeError?.Code,
+                    subscriptionId = order.SubscriptionId
+                });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"=== SYNC ERROR ===");
+                Console.WriteLine($"Order ID: {orderId}");
+                Console.WriteLine($"Subscription ID: {order.SubscriptionId}");
+                Console.WriteLine($"Error: {ex.Message}");
+                Console.WriteLine($"Inner: {ex.InnerException?.Message}");
+                Console.WriteLine($"====================");
+                return BadRequest(new { 
+                    message = "Unexpected error", 
+                    error = ex.Message,
+                    innerError = ex.InnerException?.Message,
+                    subscriptionId = order.SubscriptionId
+                });
             }
         }
 
