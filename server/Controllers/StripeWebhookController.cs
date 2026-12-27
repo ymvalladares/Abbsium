@@ -26,13 +26,30 @@ namespace Server.Controllers
         public async Task<IActionResult> HandleWebhook()
         {
             var json = await new StreamReader(HttpContext.Request.Body).ReadToEndAsync();
+            
+            _logger.LogInformation("[Stripe] Webhook received. Body length: {Length}", json?.Length ?? 0);
+            _logger.LogDebug("[Stripe] Webhook signature header: {HasSignature}", Request.Headers.ContainsKey("Stripe-Signature"));
+            _logger.LogDebug("[Stripe] Webhook secret configured: {HasSecret}", !string.IsNullOrEmpty(_config["Stripe:WebhookSecret"]));
 
             try
             {
+                var webhookSecret = _config["Stripe:WebhookSecret"]
+                    ?? Environment.GetEnvironmentVariable("Stripe__WebhookSecret")
+                    ?? Environment.GetEnvironmentVariable("Stripe_WebhookSecret");
+
+                _logger.LogInformation("[Stripe] WebhookSecret loaded: {HasSecret}, Length: {Len}",
+                    !string.IsNullOrEmpty(webhookSecret), webhookSecret?.Length ?? 0);
+
+                if (string.IsNullOrEmpty(webhookSecret))
+                {
+                    _logger.LogError("[Stripe] WebhookSecret is not configured! Check environment variable Stripe__WebhookSecret");
+                    return BadRequest("WebhookSecret not configured");
+                }
+
                 var stripeEvent = EventUtility.ConstructEvent(
                     json,
                     Request.Headers["Stripe-Signature"],
-                    _config["Stripe:WebhookSecret"]
+                    webhookSecret
                 );
 
                 _logger.LogInformation("[Stripe] Event received: {EventType} | ID: {EventId}", stripeEvent.Type, stripeEvent.Id);
