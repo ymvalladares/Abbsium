@@ -99,7 +99,7 @@ namespace Server.Controllers
             var token = await _userManager.GenerateEmailConfirmationTokenAsync(newUser);
             var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
 
-            var confirmLink = $"{_config["ClientUrl"]}/email-confirmed?userId={newUser.Id}&token={encodedToken}";
+            var confirmLink = $"{_config["ClientUrl"] ?? "http://localhost:3000"}/email-confirmed?userId={newUser.Id}&token={encodedToken}";
 
             await _emailSender.SendEmail(new Email
             {
@@ -665,7 +665,7 @@ namespace Server.Controllers
 
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
             var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
-            var resetLink = $"{_config["ClientUrl"]}/reset-password?email={user.Email}&token={encodedToken}";
+            var resetLink = $"{_config["ClientUrl"] ?? "http://localhost:3000"}/reset-password?email={user.Email}&token={encodedToken}";
 
             await _emailSender.SendEmail(new Email
             {

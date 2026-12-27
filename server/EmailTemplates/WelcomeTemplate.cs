@@ -5,18 +5,14 @@
         public static string Build(string userName, string dashboardLink)
         {
             var body = $@"
-            <p style='margin:0 0 8px;font-size:22px;font-weight:700;color:#0d1117;letter-spacing:-0.3px;'>Welcome to Abbsium, {userName}! 🎉</p>
-            <p style='margin:0 0 28px;font-size:15px;color:#5f6368;line-height:1.7;'>
+            {EmailTemplateBase.IconBadge("&#127881;&#xFE0E;")}
+            <p class='body-title' style='margin:0 0 8px;font-size:30px;font-weight:800;color:#0d1117;letter-spacing:-0.5px;text-align:center;'>Hello {userName}!</p>
+            <p class='body-text' style='margin:0 0 18px;font-size:15px;color:#5f6368;line-height:1.4;text-align:center;'>
               Your account is all set. We're excited to have you on board. Head to your dashboard to get started.
             </p>
-            {EmailTemplateBase.Button(dashboardLink, "Go to my dashboard", "#10b981")}";
+            {EmailTemplateBase.Button(dashboardLink, "Go to Your Dashboard")}";
 
-            return EmailTemplateBase.Wrap(
-                accentColor: "#10b981",
-                headerTitle: "Abbsium",
-                headerSubtitle: "Welcome aboard 🚀",
-                bodyContent: body
-            );
+            return EmailTemplateBase.Wrap(body, "Abbsium", "Create. Publish. Grow.");
         }
     }
 }

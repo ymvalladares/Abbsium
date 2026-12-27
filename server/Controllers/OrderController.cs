@@ -807,7 +807,7 @@ namespace Server.Controllers
         }
 
         [HttpPost("sync-payments/{orderId}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize]
         public async Task<IActionResult> SyncPayments(Guid orderId)
         {
             var order = await _unitOfWork.OrderRepository.GetFirstOrDefaultAsync(o => o.Id == orderId);
@@ -816,61 +816,66 @@ namespace Server.Controllers
             if (string.IsNullOrEmpty(order.SubscriptionId))
                 return BadRequest("Order has no subscription");
 
+            var isAdmin = User.IsInRole("Admin");
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (!isAdmin && order.UserId != userId)
+                return Forbid();
+
             try
             {
-                var stripeInvoiceService = new Stripe.InvoiceService();
-                var invoices = await stripeInvoiceService.ListAsync(new Stripe.InvoiceListOptions
-                {
-                    Subscription = order.SubscriptionId,
-                    Limit = 100
-                });
+                var stripeSubscriptionService = new Stripe.SubscriptionService();
+                var subscription = await stripeSubscriptionService.GetAsync(order.SubscriptionId);
 
-                var synced = 0;
-                foreach (var invoice in invoices)
+                if (subscription != null)
                 {
-                    var existing = await _unitOfWork.PaymentHistoryRepository.GetFirstOrDefaultAsync(ph => ph.StripeInvoiceId == invoice.Id);
-                    if (existing != null) continue;
+                    using var doc = System.Text.Json.JsonDocument.Parse(System.Text.Json.JsonSerializer.Serialize(subscription));
+                    var obj = doc.RootElement;
 
-                    var paymentHistory = new PaymentHistory
+                    var cps = obj.TryGetProperty("current_period_start", out var cpsProp) && cpsProp.ValueKind == System.Text.Json.JsonValueKind.Number ? cpsProp.GetInt64() : (long?)null;
+                    var cpe = obj.TryGetProperty("current_period_end", out var cpeProp) && cpeProp.ValueKind == System.Text.Json.JsonValueKind.Number ? cpeProp.GetInt64() : (long?)null;
+
+                    if (cps.HasValue) order.CurrentPeriodStart = DateTimeOffset.FromUnixTimeSeconds(cps.Value).UtcDateTime;
+                    if (cpe.HasValue) { order.CurrentPeriodEnd = DateTimeOffset.FromUnixTimeSeconds(cpe.Value).UtcDateTime; order.NextBillingDate = order.CurrentPeriodEnd; }
+
+                    if (subscription.TrialEnd.HasValue)
+                        order.TrialEnd = subscription.TrialEnd;
+
+                    order.Status = subscription.Status switch
                     {
-                        OrderId = order.Id,
-                        UserId = order.UserId,
-                        DealerId = order.DealerId,
-                        Amount = (decimal)(invoice.AmountPaid / 100M),
-                        Currency = order.Currency,
-                        Status = invoice.Status switch
-                        {
-                            "paid" => "paid",
-                            "open" => "pending",
-                            _ => "failed"
-                        },
-                        StripeInvoiceId = invoice.Id,
-                        StripeInvoiceUrl = invoice.HostedInvoiceUrl,
-                        StripePaymentIntentId = string.Empty,
-                        CreatedAt = invoice.Created,
-                        PaidAt = invoice.Status == "paid" ? invoice.Created : null,
-                        FailedAttempts = 0,
-                        Description = $"Synced - {order.ServiceType} subscription",
-                        Notes = $"Invoice: {invoice.Number ?? "N/A"}"
+                        "active" => "Completed",
+                        "past_due" => "Past Due",
+                        "unpaid" => "Unpaid",
+                        "canceled" => "Cancelled",
+                        "trialing" => "Trialing",
+                        _ => subscription.Status
                     };
 
-                    _unitOfWork.PaymentHistoryRepository.Add(paymentHistory);
-                    synced++;
-                }
+                    order.CancelAtPeriodEnd = subscription.CancelAtPeriodEnd;
+                    
+                    if (subscription.Items?.Data?.FirstOrDefault() != null)
+                    {
+                        var item = subscription.Items.Data.First();
+                        if (item.Plan != null)
+                        {
+                            order.Amount = (decimal)(item.Plan.Amount / 100M);
+                            order.Interval = item.Plan.Interval;
+                            order.IntervalCount = (int?)item.Plan.IntervalCount;
+                        }
+                        order.Quantity = (int?)item.Quantity;
+                    }
 
-                if (synced > 0)
-                {
                     order.LastStripeEvent = "manual_sync";
                     _unitOfWork.OrderRepository.Update(order);
+                    await _unitOfWork.SaveAsync();
+
+                    return Ok(new { message = "Subscription synced successfully", syncedCount = 1 });
                 }
 
-                await _unitOfWork.SaveAsync();
-
-                return Ok(new { message = $"Synced {synced} missing payment(s)", syncedCount = synced });
+                return BadRequest("Could not fetch subscription from Stripe");
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { message = "Failed to sync payments", error = ex.Message });
+                return StatusCode(500, new { message = "Failed to sync subscription", error = ex.Message });
             }
         }
 

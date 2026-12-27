@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abbsium Email Templates Preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #1a1a2e; color: #e0e0e0; min-height: 100vh; }
+    .nav { position: fixed; top: 0; left: 0; width: 220px; height: 100vh; background: #16162a; border-right: 1px solid #2a2a4a; padding: 24px 16px; overflow-y: auto; z-index: 100; }
+    .nav h2 { font-size: 14px; font-weight: 800; color: #1E42B4; margin-bottom: 4px; letter-spacing: -0.3px; }
+    .nav p { font-size: 11px; color: #6b7280; margin-bottom: 20px; }
+    .nav a { display: block; padding: 8px 12px; margin-bottom: 2px; font-size: 13px; color: #9ca3af; text-decoration: none; border-radius: 8px; transition: all 0.15s; }
+    .nav a:hover, .nav a.active { background: rgba(30,66,180,0.1); color: #93b4ff; }
+    .nav a.active { font-weight: 600; }
+    .main { margin-left: 220px; padding: 32px; }
+    .template-section { margin-bottom: 60px; scroll-margin-top: 20px; }
+    .template-section h3 { font-size: 18px; font-weight: 700; color: #e0e7ff; margin-bottom: 4px; }
+    .template-section .desc { font-size: 13px; color: #6b7280; margin-bottom: 16px; }
+    .template-section .accent { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+    .iframe-wrapper { border-radius: 12px; overflow: hidden; border: 1px solid #2a2a4a; background: #F5F3FF; }
+    .iframe-wrapper iframe { width: 100%; border: none; display: block; }
+    .controls { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .controls button { padding: 6px 14px; font-size: 12px; font-weight: 600; border: 1px solid #2a2a4a; background: #1e1e38; color: #93b4ff; border-radius: 8px; cursor: pointer; transition: all 0.15s; }
+    .controls button:hover { background: #2a2a4a; }
+    .controls .spacer { flex: 1; }
+    @media (max-width: 768px) {
+      .nav { display: none; }
+      .main { margin-left: 0; padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="nav">
+  <h2>Abbsium</h2>
+  <p>Email Templates Preview</p>
+  <a href="#welcome" class="active">Welcome</a>
+  <a href="#email-confirmation">Email Confirmation</a>
+  <a href="#password-reset">Password Reset</a>
+  <a href="#password-changed">Password Changed</a>
+  <a href="#admin-password-reset">Admin Password Reset</a>
+  <a href="#login-verification">Login Verification</a>
+  <a href="#new-user">New User</a>
+  <a href="#order-confirmation">Order Confirmation</a>
+  <a href="#new-order">New Order (Admin)</a>
+</div>
+
+<div class="main" id="main"></div>
+
+<script>
+const BRAND = '#1E42B4';
+const LIGHT_BG = '#F5F3FF';
+const CARD_BG = '#F0F4FF';
+const CARD_BORDER = '#E0E7FF';
+const FOOTER_BG = '#F8F9FA';
+
+function wrap(bodyContent, subtitle) {
+  subtitle = subtitle || 'Create. Publish. Grow.';
+  return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    @media only screen and (max-width: 600px) {
+      .email-bg { background-color: #ffffff !important; padding: 0 !important; }
+      .content-table { border-radius: 0 !important; border: none !important; box-shadow: none !important; }
+      .header-logo { font-size: 22px !important; }
+      .header-subtitle { font-size: 11px !important; }
+      .body-title { font-size: 26px !important; }
+      .body-text { font-size: 14px !important; }
+      .cta-button { font-size: 14px !important; padding: 14px 28px !important; }
+      .footer-social { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:${LIGHT_BG};font-family:DM Sans,Segoe UI,Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" class="email-bg" style="background-color:${LIGHT_BG};padding:40px 16px;">
+    <tr>
+      <td align="center">
+        <table width="100%" cellpadding="0" cellspacing="0" class="content-table" style="max-width:560px;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #e8eaed;box-shadow:0 2px 12px rgba(30,66,180,0.04);">
+          <tr>
+            <td style="padding:24px 40px 20px;text-align:center;border-bottom:1px solid #f1f3f4;">
+              <table cellpadding="0" cellspacing="0" style="margin:0 auto;">
+                <tr>
+                  <td style="vertical-align:middle;padding-right:10px;">
+                    <table cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td style="width:42px;height:42px;background:${BRAND};border-radius:10px;text-align:center;vertical-align:middle;">
+                          <svg width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;display:inline-block;"><text x="12" y="18" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800" font-family="Arial,sans-serif">A</text></svg>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td style="vertical-align:middle;">
+                    <p class="header-logo" style="margin:0;font-size:26px;font-weight:800;color:${BRAND};letter-spacing:-0.5px;">Abbsium</p>
+                    <p class="header-subtitle" style="margin:2px 0 0;font-size:12px;color:#9aa0a6;font-weight:500;">${subtitle}</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 40px 20px;">${bodyContent}</td>
+          </tr>
+          <tr>
+            <td style="padding:0 40px 24px;text-align:center;">
+              <p style="margin:0;font-size:12.5px;color:#9aa0a6;line-height:1.4;">If you did not request this, please ignore this email or contact our support team.</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:20px 40px;text-align:center;">
+              <p style="margin:0 0 8px;font-size:12px;color:#b0bec5;">&copy; 2026 Abbsium. All rights reserved.</p>
+              <p style="margin:0;font-size:12px;color:#b0bec5;">
+                <a href="#" style="color:${BRAND};text-decoration:none;font-weight:700;">Terms of Service</a>
+                &nbsp;|&nbsp;
+                <a href="#" style="color:${BRAND};text-decoration:none;font-weight:700;">Privacy Policy</a>
+                &nbsp;|&nbsp;
+                <a href="#" style="color:${BRAND};text-decoration:none;font-weight:700;">Help Center</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+function iconBadge(emoji) {
+  return `<table cellpadding="0" cellspacing="0" width="100%">
+    <tr><td align="center" style="padding-bottom:14px;">
+      <table cellpadding="0" cellspacing="0">
+        <tr><td style="width:56px;height:56px;background:${LIGHT_BG};border-radius:50%;text-align:center;vertical-align:middle;">
+          <span style="display:inline-block;font-size:24px;line-height:56px;">${emoji}</span>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>`;
+}
+
+function button(link, label) {
+  return `<table cellpadding="0" cellspacing="0" width="100%">
+    <tr><td align="center" style="padding:12px 0 28px;">
+      <a href="${link}" class="cta-button" style="display:inline-block;background:${BRAND};color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:14px 32px;border-radius:100px;">${label} &#8594;</a>
+    </td></tr>
+  </table>`;
+}
+
+function divider() {
+  return `<table cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:24px;"><tr><td style="border-top:1px solid #f1f3f4;"></td></tr></table>`;
+}
+
+function fallbackLink(link) {
+  return `<p style="margin:0 0 8px;font-size:13px;color:#9aa0a6;text-align:center;">If the button doesn't work, copy and paste this link:</p>
+  <p style="margin:0;font-size:12px;color:${BRAND};word-break:break-all;text-align:center;">${link}</p>`;
+}
+
+function infoBox(text, bg, border, color) {
+  bg = bg || CARD_BG; border = border || CARD_BORDER; color = color || BRAND;
+  return `<table cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:16px;">
+    <tr><td style="padding:16px;background:${bg};border-radius:12px;border:1px solid ${border};">
+      <p style="margin:0;font-size:13px;color:${color};line-height:1.4;">${text}</p>
+    </td></tr>
+  </table>`;
+}
+
+function codeBox(code) {
+  return `<table cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:28px;">
+    <tr><td align="center">
+      <table cellpadding="0" cellspacing="0">
+        <tr><td style="background:${BRAND};padding:20px 40px;border-radius:16px;text-align:center;">
+          <p style="margin:0;font-size:34px;font-weight:800;color:#ffffff;letter-spacing:8px;font-family:monospace;">${code}</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>`;
+}
+
+// ===== TEMPLATES =====
+
+const templates = [
+  {
+    id: 'welcome',
+    name: 'Welcome',
+    desc: 'Sent after the user completes account setup.',
+    accent: BRAND,
+    html: (() => {
+      const body = `
+        ${iconBadge('&#127881;&#xFE0E;')}
+        <p class="body-title" style="margin:0 0 8px;font-size:30px;font-weight:800;color:#0d1117;letter-spacing:-0.5px;text-align:center;">Hello Yordan!</p>
+        <p class="body-text" style="margin:0 0 18px;font-size:15px;color:#5f6368;line-height:1.4;text-align:center;">
+          Your account is all set. We're excited to have you on board. Head to your dashboard to get started.
+        </p>
+        ${button('https://abbsium.com/platform', 'Go to Your Dashboard')}`;
+      return wrap(body, 'Create. Publish. Grow.');
+    })()
+  },
+  {
+    id: 'email-confirmation',
+    name: 'Email Confirmation',
+    desc: 'Sent when a user signs up and needs to verify their email.',
+    accent: BRAND,
+    html: (() => {
+      const link = 'https://abbsium.com/confirm-email?token=abc123xyz';
+      const body = `
+        ${iconBadge('&#9993;&#xFE0E;')}
+        <p class="body-title" style="margin:0 0 8px;font-size:30px;font-weight:800;color:#0d1117;letter-spacing:-0.5px;text-align:center;">Verify your email</p>
+        <p class="body-text" style="margin:0 0 18px;font-size:15px;color:#5f6368;line-height:1.4;text-align:center;">
+          Thanks for signing up! Confirm your email to activate your Abbsium account and keep it secure.
+        </p>
+        ${button(link, 'Confirm my email')}
+        ${divider()}
+        ${fallbackLink(link)}
+        <p style="margin:16px 0 0;font-size:12.5px;color:#9aa0a6;text-align:center;">&#9201; This link expires in <strong style="color:#5f6368;">24 hours</strong>.</p>`;
+      return wrap(body);
+    })()
+  },
+  {
+    id: 'password-reset',
+    name: 'Password Reset',
+    desc: 'User-initiated password reset link.',
+    accent: BRAND,
+    html: (() => {
+      const link = 'https://abbsium.com/reset-password?token=abc123xyz';
+      const body = `
+        ${iconBadge('&#128274;&#xFE0E;')}
+        <p class="body-title" style="margin:0 0 8px;font-size:30px;font-weight:800;color:#0d1117;letter-spacing:-0.5px;text-align:center;">Reset your password</p>
+        <p class="body-text" style="margin:0 0 18px;font-size:15px;color:#5f6368;line-height:1.4;text-align:center;">
+          We received a request to reset your password. Click below to choose a new one.
+        </p>
+        ${button(link, 'Reset my password')}
+        ${divider()}
+        ${fallbackLink(link)}
+        <p style="margin:16px 0 0;font-size:12.5px;color:#9aa0a6;text-align:center;">&#9201; This link expires in <strong style="color:#5f6368;">1 hour</strong>.</p>`;
+      return wrap(body);
+    })()
+  },
+  {
+    id: 'password-changed',
+    name: 'Password Changed',
+    desc: 'Notification that the password was changed.',
+    accent: BRAND,
+    html: (() => {
+      const body = `
+        ${iconBadge('&#128274;&#xFE0E;')}
+        <p class="body-title" style="margin:0 0 8px;font-size:30px;font-weight:800;color:#0d1117;letter-spacing:-0.5px;text-align:center;">Password changed</p>
+        <p class="body-text" style="margin:0 0 12px;font-size:15px;color:#5f6368;line-height:1.4;text-align:center;">
+          Hello Yordan, your password has been changed successfully.
+        </p>
+        <p style="margin:0 0 24px;font-size:14px;color:#b91c1c;font-weight:600;text-align:center;line-height:1.4;">
+          &#9888; If you don't recognize this activity, please contact your administrator or our support team right away to secure your account.
+        </p>
+        <table cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:24px;"><tr><td style="border-top:1px solid #f1f3f4;"></td></tr></table>
+        <p style="margin:0;font-size:12.5px;color:#9aa0a6;text-align:center;">For your security, never share your password with anyone.</p>`;
+      return wrap(body, 'Security notification');
+    })()
+  },
+  {
+    id: 'admin-password-reset',
+    name: 'Admin Password Reset',
+    desc: 'Admin resets a user password, sends temporary password.',
+    accent: BRAND,
+    html: (() => {
+      const body = `
+        ${iconBadge('&#128273;&#xFE0E;')}
+        <p class="body-title" style="margin:0 0 8px;font-size:30px;font-weight:800;color:#0d1117;letter-spacing:-0.5px;text-align:center;">Password reset</p>
+        <p class="body-text" style="margin:0 0 16px;font-size:15px;color:#5f6368;line-height:1.4;text-align:center;">
+          An administrator has reset your password. Use the temporary password below to log in and change it immediately.
+        </p>
+        <p style="margin:0 0 6px;font-size:11px;color:#9aa0a6;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;text-align:center;">Temporary Password</p>
+        <p style="margin:0 0 24px;font-size:26px;font-weight:800;color:${BRAND};letter-spacing:2px;text-align:center;">Temp#9xK2m</p>
+        <p style="margin:0;font-size:12.5px;color:#9aa0a6;text-align:center;">For security reasons, please change your password after logging in.</p>`;
+      return wrap(body);
+    })()
+  },
+  {
+    id: 'login-verification',
+    name: 'Login Verification',
+    desc: '6-digit code for two-factor authentication.',
+    accent: BRAND,
+    html: (() => {
+      const code = '847291';
+      const body = `
+        ${iconBadge('&#128274;&#xFE0E;')}
+        <p class="body-title" style="margin:0 0 8px;font-size:30px;font-weight:800;color:#0d1117;letter-spacing:-0.5px;text-align:center;">Verify your login</p>
+        <p class="body-text" style="margin:0 0 16px;font-size:15px;color:#5f6368;line-height:1.4;text-align:center;">
+          Use the following 6-digit code to complete your sign-in.
+        </p>
+        ${codeBox(code)}
+        <p style="margin:0 0 8px;font-size:12.5px;color:#9aa0a6;text-align:center;">&#9201; This code expires in <strong style="color:#5f6368;">10 minutes</strong>.</p>
+        <p style="margin:16px 0 0;font-size:12.5px;color:#9aa0a6;text-align:center;">If you didn't attempt to sign in, please change your password and enable two-factor authentication.</p>`;
+      return wrap(body);
+    })()
+  },
+  {
+    id: 'new-user',
+    name: 'New User',
+    desc: 'Admin creates a new user account with temp credentials.',
+    accent: BRAND,
+    html: (() => {
+      const body = `
+        ${iconBadge('&#128075;&#xFE0E;')}
+        <p class="body-title" style="margin:0 0 8px;font-size:30px;font-weight:800;color:#0d1117;letter-spacing:-0.5px;text-align:center;">Welcome to Abbsium</p>
+        <p class="body-text" style="margin:0 0 18px;font-size:15px;color:#5f6368;line-height:1.4;text-align:center;">
+          An administrator has created an account for you. Use the credentials below to log in for the first time.
+        </p>
+        <table cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:28px;">
+          <tr><td style="padding-bottom:20px;border-bottom:1px solid #f1f3f4;">
+            <p style="margin:0 0 8px;font-size:10px;color:#9aa0a6;text-transform:uppercase;letter-spacing:1px;font-weight:700;text-align:center;">Your Username</p>
+            <p style="margin:0;font-size:20px;font-weight:800;color:#0d1117;text-align:center;letter-spacing:-0.3px;">john.doe</p>
+          </td></tr>
+          <tr><td style="padding-top:20px;">
+            <p style="margin:0 0 8px;font-size:10px;color:#9aa0a6;text-transform:uppercase;letter-spacing:1px;font-weight:700;text-align:center;">Temporary Password</p>
+            <p style="margin:0;font-size:20px;font-weight:800;color:${BRAND};text-align:center;letter-spacing:0.5px;">Temp#9xK2m</p>
+          </td></tr>
+        </table>
+        <p style="margin:0;font-size:13px;color:#92400E;font-weight:600;text-align:center;line-height:1.4;">&#9888;&#65039; Please change your password after your first login for security reasons.</p>`;
+      return wrap(body, 'Create. Publish. Grow.');
+    })()
+  },
+  {
+    id: 'order-confirmation',
+    name: 'Order Confirmation',
+    desc: 'Sent to user after a successful purchase.',
+    accent: BRAND,
+    html: (() => {
+      const row = (l,v) => `<tr><td style="padding:6px 0;font-size:13px;color:#9aa0a6;font-family:Arial,sans-serif;width:120px;">${l}</td><td style="padding:6px 0;font-size:13px;color:#0d1117;font-weight:600;font-family:Arial,sans-serif;text-align:right;">${v}</td></tr>`;
+      const body = `
+        ${iconBadge('&#9989;&#xFE0E;')}
+        <p class="body-title" style="margin:0 0 8px;font-size:30px;font-weight:800;color:#0d1117;letter-spacing:-0.5px;text-align:center;">Order confirmed</p>
+        <p class="body-text" style="margin:0 0 16px;font-size:15px;color:#5f6368;line-height:1.4;text-align:center;">
+          Hi <strong style="color:#0d1117;">Yordan</strong>, thank you for your purchase!
+          Your <strong style="color:#0d1117;">Pro Plan</strong> is now active and ready to use.
+        </p>
+        <table cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:24px;">
+          <tr><td style="padding-bottom:12px;border-bottom:1px solid #f1f3f4;">
+            ${row('Plan','Pro Plan')}
+          </td></tr>
+          <tr><td style="padding:12px 0;border-bottom:1px solid #f1f3f4;">
+            ${row('Type','Monthly Subscription')}
+          </td></tr>
+          <tr><td style="padding:12px 0;border-bottom:1px solid #f1f3f4;">
+            ${row('Amount','USD 29.99')}
+          </td></tr>
+          <tr><td style="padding:12px 0;border-bottom:1px solid #f1f3f4;">
+            ${row('Order ID','ORD-2026-4821')}
+          </td></tr>
+          <tr><td style="padding:12px 0;border-bottom:1px solid #f1f3f4;">
+            ${row('Date','December 24, 2026')}
+          </td></tr>
+          <tr><td style="padding-top:12px;">
+            ${row('Status','<span style="color:#1E42B4;font-weight:700;">Completed</span>')}
+          </td></tr>
+        </table>
+        <p style="margin:0 0 20px;font-size:13.5px;color:#5f6368;line-height:1.4;text-align:center;">
+          &#128260; Your subscription renews automatically every month. You can cancel anytime.
+        </p>
+        ${button('https://abbsium.com/platform', 'Go to Your Dashboard')}
+        <p style="margin:0;font-size:12.5px;color:#9aa0a6;line-height:1.4;text-align:center;">
+          If you have any questions, reply to this email or contact us at
+          <a href="mailto:yordan.j.martinez@gmail.com" style="color:${BRAND};">yordan.j.martinez@gmail.com</a>
+        </p>`;
+      return wrap(body, 'Create. Publish. Grow.');
+    })()
+  },
+  {
+    id: 'new-order',
+    name: 'New Order (Admin)',
+    desc: 'Notification to admin when a new order is placed.',
+    accent: BRAND,
+    html: (() => {
+      const row = (l,v) => `<tr><td style="padding:6px 0;font-size:13px;color:#9aa0a6;font-family:Arial,sans-serif;width:120px;">${l}</td><td style="padding:6px 0;font-size:13px;color:#0d1117;font-weight:600;font-family:Arial,sans-serif;text-align:right;">${v}</td></tr>`;
+      const body = `
+        ${iconBadge('&#127881;&#xFE0E;')}
+        <p class="body-title" style="margin:0 0 8px;font-size:30px;font-weight:800;color:#0d1117;letter-spacing:-0.5px;text-align:center;">New order received</p>
+        <p class="body-text" style="margin:0 0 16px;font-size:15px;color:#5f6368;line-height:1.4;text-align:center;">
+          A user just completed a payment on Abbsium.
+        </p>
+        <table cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:16px;">
+          <tr><td style="padding-bottom:12px;border-bottom:1px solid #f1f3f4;">
+            ${row('User','john@example.com')}
+          </td></tr>
+          <tr><td style="padding:12px 0;border-bottom:1px solid #f1f3f4;">
+            ${row('Username','john.doe')}
+          </td></tr>
+          <tr><td style="padding:12px 0;border-bottom:1px solid #f1f3f4;">
+            ${row('Plan','Pro Plan')}
+          </td></tr>
+          <tr><td style="padding:12px 0;border-bottom:1px solid #f1f3f4;">
+            ${row('Type','Monthly Subscription')}
+          </td></tr>
+          <tr><td style="padding:12px 0;border-bottom:1px solid #f1f3f4;">
+            ${row('Amount','USD 29.99')}
+          </td></tr>
+          <tr><td style="padding:12px 0;border-bottom:1px solid #f1f3f4;">
+            ${row('Order ID','ORD-2026-4821')}
+          </td></tr>
+          <tr><td style="padding-top:12px;">
+            ${row('Date','December 24, 2026 — 14:32 UTC')}
+          </td></tr>
+        </table>
+        <p style="margin:0;font-size:12.5px;color:#9aa0a6;text-align:center;">Log in to your dashboard to see the full order details.</p>`;
+      return wrap(body, 'New order notification');
+    })()
+  }
+];
+
+// ===== RENDER =====
+const main = document.getElementById('main');
+templates.forEach(t => {
+  const section = document.createElement('div');
+  section.className = 'template-section';
+  section.id = t.id;
+  section.innerHTML = `
+    <h3><span class="accent" style="background:${t.accent}"></span>${t.name}</h3>
+    <p class="desc">${t.desc}</p>
+    <div class="controls">
+      <button onclick="toggleMobile(this,'${t.id}')">&#128241; Mobile (375px)</button>
+      <button onclick="toggleDesktop(this,'${t.id}')">&#128187; Desktop</button>
+      <button onclick="copyHTML('${t.id}')">&#128203; Copy HTML</button>
+      <span class="spacer"></span>
+    </div>
+    <div class="iframe-wrapper" id="wrap-${t.id}">
+      <iframe id="iframe-${t.id}" style="height:600px;" sandbox="allow-same-origin"></iframe>
+    </div>
+  `;
+  main.appendChild(section);
+
+  const iframe = document.getElementById(`iframe-${t.id}`);
+  iframe.addEventListener('load', function() {
+    const doc = iframe.contentDocument || iframe.contentWindow.document;
+    iframe.style.height = doc.body.scrollHeight + 20 + 'px';
+  });
+  const doc = iframe.contentDocument || iframe.contentWindow.document;
+  doc.open();
+  doc.write(t.html);
+  doc.close();
+});
+
+function toggleMobile(btn, id) {
+  const iframe = document.getElementById(`iframe-${id}`);
+  iframe.style.maxWidth = '375px';
+  iframe.style.margin = '0 auto';
+}
+
+function toggleDesktop(btn, id) {
+  const iframe = document.getElementById(`iframe-${id}`);
+  iframe.style.maxWidth = '100%';
+  iframe.style.margin = '0';
+}
+
+function copyHTML(id) {
+  const t = templates.find(x => x.id === id);
+  navigator.clipboard.writeText(t.html).then(() => {
+    const btns = document.querySelectorAll(`#${id} .controls button`);
+    btns[2].textContent = 'Copied!';
+    setTimeout(() => btns[2].textContent = '\u{1F4CB} Copy HTML', 1500);
+  });
+}
+
+const sections = document.querySelectorAll('.template-section');
+const navLinks = document.querySelectorAll('.nav a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector(`.nav a[href="#${entry.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>

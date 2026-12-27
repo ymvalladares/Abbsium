@@ -5,39 +5,30 @@ namespace Server.EmailTemplates
         public static string Build(string username, string password)
         {
             var body = $@"
-            <p style='margin:0 0 8px;font-size:22px;font-weight:700;color:#0d1117;letter-spacing:-0.3px;'>Welcome to Abbsium</p>
-            <p style='margin:0 0 28px;font-size:15px;color:#5f6368;line-height:1.7;'>
-              An administrator has created an account for you. Use the credentials below to log in and change your password as soon as possible.
+            {EmailTemplateBase.IconBadge("&#128075;&#xFE0E;")}
+            <p class='body-title' style='margin:0 0 8px;font-size:30px;font-weight:800;color:#0d1117;letter-spacing:-0.5px;text-align:center;'>Welcome to Abbsium</p>
+            <p class='body-text' style='margin:0 0 18px;font-size:15px;color:#5f6368;line-height:1.4;text-align:center;'>
+              An administrator has created an account for you. Use the credentials below to log in for the first time.
             </p>
-            <table cellpadding='0' cellspacing='0' width='100%'>
+
+            <table cellpadding='0' cellspacing='0' width='100%' style='margin-bottom:28px;'>
               <tr>
-                <td style='padding:16px;background:#f8f9ff;border-radius:12px;border:1px solid #e8eaed;'>
-                  <table width='100%' cellpadding='0' cellspacing='0'>
-                    <tr>
-                      <td style='padding-bottom:12px;'>
-                        <p style='margin:0;font-size:12px;color:#9aa0a6;'>Username</p>
-                        <p style='margin:4px 0 0;font-size:16px;font-weight:700;color:#0d1117;'>{username}</p>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td style='border-top:1px solid #e8eaed;padding-top:12px;'>
-                        <p style='margin:0;font-size:12px;color:#9aa0a6;'>Temporary Password</p>
-                        <p style='margin:4px 0 0;font-size:16px;font-weight:700;color:#6366f1;letter-spacing:1px;'>{password}</p>
-                      </td>
-                    </tr>
-                  </table>
+                <td style='padding-bottom:20px;border-bottom:1px solid #f1f3f4;'>
+                  <p style='margin:0 0 8px;font-size:10px;color:#9aa0a6;text-transform:uppercase;letter-spacing:1px;font-weight:700;text-align:center;'>Your Username</p>
+                  <p style='margin:0;font-size:20px;font-weight:800;color:#0d1117;text-align:center;letter-spacing:-0.3px;'>{username}</p>
+                </td>
+              </tr>
+              <tr>
+                <td style='padding-top:20px;'>
+                  <p style='margin:0 0 8px;font-size:10px;color:#9aa0a6;text-transform:uppercase;letter-spacing:1px;font-weight:700;text-align:center;'>Temporary Password</p>
+                  <p style='margin:0;font-size:20px;font-weight:800;color:#1E42B4;text-align:center;letter-spacing:0.5px;'>{password}</p>
                 </td>
               </tr>
             </table>
-            {EmailTemplateBase.Divider()}
-            <p style='margin:0 0 8px;font-size:13px;color:#9aa0a6;'>For security reasons, please change your password after your first login.</p>";
 
-            return EmailTemplateBase.Wrap(
-                accentColor: "#10b981",
-                headerTitle: "Abbsium",
-                headerSubtitle: "Welcome aboard",
-                bodyContent: body
-            );
+            <p style='margin:0;font-size:13px;color:#92400E;font-weight:600;text-align:center;line-height:1.4;'>&#9888;&#65039; Please change your password after your first login for security reasons.</p>";
+
+            return EmailTemplateBase.Wrap(body, "Abbsium", "Create. Publish. Grow.");
         }
     }
 }
