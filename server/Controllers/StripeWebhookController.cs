@@ -49,7 +49,8 @@ namespace Server.Controllers
                 var stripeEvent = EventUtility.ConstructEvent(
                     json,
                     Request.Headers["Stripe-Signature"],
-                    webhookSecret
+                    webhookSecret,
+                    throwOnApiVersionMismatch: false
                 );
 
                 _logger.LogInformation("[Stripe] Event received: {EventType} | ID: {EventId}", stripeEvent.Type, stripeEvent.Id);
@@ -89,7 +90,7 @@ namespace Server.Controllers
             }
             catch (StripeException ex)
             {
-                _logger.LogError(ex, "[Stripe] Webhook signature/parse error");
+                _logger.LogError(ex, "[Stripe] Webhook signature/parse error. Stripe message: {Message}", ex.StripeError?.Message);
                 return BadRequest();
             }
             catch (Exception ex)
